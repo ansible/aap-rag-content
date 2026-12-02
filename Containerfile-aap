@@ -49,7 +49,7 @@ WORKDIR /rag-content/llama_stack_vector_db
 RUN gzip faiss_store.db; sha256sum faiss_store.db.gz > faiss_store.db.gz.sha256
 RUN sed -n 's/.*vector_store_id: //p' llama-stack.yaml | tr -d '\n' > provider_vector_db_id.ind
 
-FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:6b3eee1cd23c2a045648e963546a733110a5d53f190bce03157eff172d633892
+FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:8f9823218c47955ba8bb32eb9840a3c0ee5c95a026f301cc96d041afa9fec411
 
 # install diff and gzip
 RUN microdnf install -y diffutils gzip
