@@ -59,9 +59,6 @@ graph LR
 3. **Enforcement:** The EDA rulebook interprets the severity. If it is a "Critical" or "Error" severity, it triggers the `FALCO_MITRE -- Enforce` Job Template.
 4. **Execution:** The dispatcher playbook evaluates the technique ID against a mapping file and executes the designated mitigation roles on the compromised host.
 
-## Solution Walkthrough
-
-**Source Code:** The complete playbooks, rulebooks, and roles for this guide are available in the [FALCO_MITRE repository](https://github.com/redhat-cop/FALCO_MITRE).
 
 ### Configuration Variables
 
@@ -224,7 +221,3 @@ Finally, check the HTML dashboard at `<a target="_blank" href="http://YOUR-REPOR
 ## Summary
 
 This guide demonstrated how to integrate Falco, Falcosidekick, and Event-Driven Ansible to create a closed-loop enforcement architecture for Linux OT hosts. By mapping MITRE ATT&CK ICS techniques to specific Ansible mitigation playbooks, organizations can reduce their response time to runtime threats from hours to seconds, minimizing the risk of system compromise.
-
-## Related Guides
-
-- [AIOps automation with Ansible](README-AIOps.md)

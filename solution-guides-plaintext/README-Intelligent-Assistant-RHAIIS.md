@@ -2,7 +2,7 @@
 >
 > **Ansible Lightspeed Intelligent Assistant** is now **Automation intelligent assistant** in current Red Hat naming. This guide keeps the legacy title above to match the access.redhat.com article; body text uses **Automation intelligent assistant** unless quoting UI, YAML, or official doc titles.
 
-<!--ARCADE EMBED START--><div style="position: relative; padding-bottom: calc(56.4263% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/VIH1fhi64QjLKTnOc9ri?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Plugging Red Hat AI Inference Server into Automation intelligent assistant" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div><!--ARCADE EMBED END-->
+<!--ARCADE EMBED START--><div style="position: relative; padding-bottom: calc(56.4263% + 41px); height: 0px; width: 100%;"></div><!--ARCADE EMBED END-->
 
 **Automation intelligent assistant** is a generative AI service embedded directly into the Ansible Automation Platform UI. It offers on-demand expertise to help you administer and manage your automation, while removing some of the friction associated with onboarding, troubleshooting, and maintaining the platform. It provides direct access to trusted documentation and insights, helping you get up to speed with the platform faster, simplify administration, and resolve issues faster.
 
@@ -22,11 +22,11 @@ This self-hosted approach is ideal for organizations with strict security, compl
 
 LLMs, as the name suggests, are computationally intensive models that demand substantial processing power to operate. AI accelerators, such as GPU cards, therefore are essential as they significantly accelerate inference processing time and enable efficient parallel computation.
 
-Red Hat AI Inference Server can be deployed on any RHEL machine with supported GPU acceleration, whether bare metal, virtualized, or a cloud instance. For this demonstration, we used an Amazon AWS g6.2xlarge instance, which provides NVIDIA L4 Tensor Core GPUs. On RHEL 9, `nvidia-smi` may report the device as A10G, but this corresponds to the L4 GPU offering in AWS. Depending on your hardware and RHEL version, your steps may vary -- please refer to the official [NVIDIA documentation](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html) for details.
+Red Hat AI Inference Server can be deployed on any RHEL machine with supported GPU acceleration, whether bare metal, virtualized, or a cloud instance. For this demonstration, we used an Amazon AWS g6.2xlarge instance, which provides NVIDIA L4 Tensor Core GPUs. On RHEL 9, `nvidia-smi` may report the device as A10G, but this corresponds to the L4 GPU offering in AWS. Depending on your hardware and RHEL version, your steps may vary -- please refer to the official [NVIDIA documentation](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/index.html) for details.
 
 Note that AI Inference Server is compatible with a wide range of hardware accelerators, including other NVIDIA options such as T4, A100, L40S, H100, and H200, as well as AMD ROCm-based devices like the MI210 and MI300X. If you are interested in the second group of devices, please check the [Red Hat AI Inference Server documentation](https://docs.redhat.com/en/documentation/red_hat_ai_inference_server/3.2/html/getting_started/index), as some steps may vary.
 
-One of the pre-requisites for deploying AI Inference Server is installing and configuring the NVIDIA drivers in the host machine. In order to achieve this, you can follow the steps stated in the official [NVIDIA Driver Installation Guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html). Below are the exact steps we followed on our AWS g6.2xlarge test environment (RHEL 9 + NVIDIA L4 Tensor Core GPU):
+One of the pre-requisites for deploying AI Inference Server is installing and configuring the NVIDIA drivers in the host machine. In order to achieve this, you can follow the steps stated in the official [NVIDIA Driver Installation Guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/index.html). Below are the exact steps we followed on our AWS g6.2xlarge test environment (RHEL 9 + NVIDIA L4 Tensor Core GPU):
 
 ~~~
 # 1. Install EPEL (if not already available)

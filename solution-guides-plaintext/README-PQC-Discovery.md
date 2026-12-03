@@ -1,11 +1,11 @@
 ---
-title: PQC Discovery - Implementation Guide
-tags: [ansible, pqc, cryptography, security, implementation-guide]
+title: PQC Discovery
+tags: [ansible, pqc, cryptography, security, rhel, solution-guide]
 ---
 
-# PQC Discovery and Scoped Remediation - Implementation Guide
 
-<!-- tags: ansible, pqc, cryptography, security, rhel, implementation-guide -->
+<!-- tags: ansible, pqc, cryptography, security, rhel, solution-guide -->
+
 
 This guide provides practitioner-focused instructions for deploying, configuring, and running the `pqc.ansible` collection. This collection assesses Post-Quantum Cryptography (PQC) readiness across RHEL 8/9/10 and provides automated remediation for system crypto-policies, SSH, and nginx.
 

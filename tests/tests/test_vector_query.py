@@ -13,6 +13,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 """Vector query round-trip tests using real SentenceTransformer and FAISS."""
+
 # pylint: disable=import-error,redefined-outer-name
 import base64
 import io
@@ -20,6 +21,7 @@ import json
 import os
 import sqlite3
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import faiss
 import numpy as np
@@ -40,6 +42,7 @@ def _skip_or_fail(msg):
         pytest.fail(msg)
     else:
         pytest.skip(msg)
+
 
 SAMPLE_DOCUMENTS = [
     "Ansible Automation Platform provides enterprise automation capabilities for IT teams",
@@ -248,6 +251,39 @@ class TestSolutionGuidesQuery:
     """Verify queries against the built vector DB return chunks from expected solution guides."""
 
     TOP_K = 5
+
+    def test_built_db_matches_catalog_selection(self, built_vector_db):
+        """Ensure the image DB has exactly the pinned, published guides and citations."""
+        manifest = json.loads(
+            (REPO_ROOT / "solution-guides-plaintext" / "catalog-source.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        expected = {
+            json.loads(
+                (
+                    REPO_ROOT
+                    / "solution-guides-plaintext"
+                    / ".metadata"
+                    / (Path(path).stem + ".json")
+                ).read_text(encoding="utf-8")
+            )["url"]
+            for path in manifest["paths"]
+        }
+        index, chunks = built_vector_db
+        actual = {
+            chunk.get("metadata", {}).get("docs_url", "")
+            for chunk in chunks.values()
+            if SOLUTION_GUIDE_URL_PREFIX in chunk.get("metadata", {}).get("docs_url", "")
+        }
+        assert index.ntotal == len(chunks)
+        assert actual == expected, f"Missing: {expected - actual}; unexpected: {actual - expected}"
+        assert all(urlsplit(url).hostname == "ansible-tmm.github.io" for url in actual)
+        assert not any(
+            "<iframe" in chunk["content"].lower() or "<script" in chunk["content"].lower()
+            for chunk in chunks.values()
+            if SOLUTION_GUIDE_URL_PREFIX in chunk.get("metadata", {}).get("docs_url", "")
+        )
 
     def _query_top_urls(self, embedding_model, built_vector_db, query):
         """Return the docs_url values for the top-k chunks matching query."""
