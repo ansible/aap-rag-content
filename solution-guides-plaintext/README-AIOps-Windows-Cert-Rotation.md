@@ -29,7 +29,7 @@ The challenge is in the decision: should we rotate now, schedule it for the main
 ### Components
 
 -  **[Event-Driven Ansible](https://www.redhat.com/en/technologies/management/ansible/event-driven-ansible)** to detect certificate expiry events via webhook in real time
--  **[Red Hat AI](https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux/ai)** (or any LLM inference endpoint) to assess risk and determine whether to proceed, schedule, or escalate
+-  **[Red Hat AI](https://www.redhat.com/en/products/ai/enterprise-linux-ai)** (or any LLM inference endpoint) to assess risk and determine whether to proceed, schedule, or escalate
 -  **[Ansible Automation Platform](https://www.redhat.com/en/technologies/management/ansible)** to rotate certificates and orchestrate the workflow via automation controller
 -  **ITSM platform** (this example uses [ServiceNow ITSM](https://console.redhat.com/ansible/automation-hub/repo/published/servicenow/itsm/)) to track every rotation with a full audit trail from detection through resolution
 
@@ -43,13 +43,13 @@ The challenge is in the decision: should we rotate now, schedule it for the main
 
 ### Demos
 
-- Interactive walkthrough: [Try the interactive Arcade demo](https://app.arcade.software/flows/1v4CnAXAopRJhJ4AUBF1/view)
+- Interactive walkthrough: [Try the interactive Arcade demo](https://app.arcade.software/share/1v4CnAXAopRJhJ4AUBF1)
 
-<div style="text-align: left;"><iframe width="400" height="250" src="https://demo.arcade.software/1v4CnAXAopRJhJ4AUBF1?embed" frameborder="0" loading="lazy" allowfullscreen></iframe></div>
+<div style="text-align: left;"></div>
 
 - Demo video: [Watch the demo](https://youtu.be/pX_PzMyYUk4)
 
-<iframe src="https://www.youtube.com/embed/pX_PzMyYUk4" style="width: 100%; max-width: 400px; aspect-ratio: 16/9; display: block;" frameborder="0" allowfullscreen></iframe>
+
 
 ---
 
@@ -661,14 +661,6 @@ Start capturing these metrics before enabling automated rotation so you have a b
 | **AI decision distribution** | Breakdown of PROCEED / SCHEDULE / ESCALATE decisions | AAP job output; ITSM incident short descriptions (prefixed with decision) |
 | **Scheduled rotation adherence** | Percentage of SCHEDULE decisions that execute successfully during the maintenance window | AAP schedule execution history |
 | **Fallback activations** | Count of escalations triggered by AI service unavailability (rescue block) | AAP job output showing AI unavailable escalation |
-
----
-
-## Related Guides
-
--  **AIOps reference architecture:** [AIOps automation with Ansible](README-AIOps.md) covers the foundational patterns for AI-driven automation that this guide builds on
--  **ServiceNow integration:** [ServiceNow ITSM Ticket Enrichment](README-ServiceNow-ITSM.md) for deeper ITSM automation patterns, including AI-enriched ticket updates
--  **AI infrastructure:** [AI Infrastructure automation with Ansible](README-IA.md) for deploying your own AI inference endpoint instead of using a cloud API
 
 ---
 

@@ -63,9 +63,3 @@ User- or schedule-initiated workflows: dependencies, capacity plan generation, a
 | Symptom | Status |
 |---------|--------|
 | End-to-end scenario tests | Content in progress |
-
-## Related Guides
-
-- [Common AIOps Use Cases](aiops-use-cases.md)
-- [AIOps automation with Ansible](README-AIOps.md)
-- [AI Infrastructure automation with Ansible](README-IA.md)

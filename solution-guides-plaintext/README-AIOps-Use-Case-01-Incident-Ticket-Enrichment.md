@@ -216,7 +216,7 @@ They open the ticket and read a paragraph. The log-pulling, the reading, the cor
 
 **LLM options:**
 
-Any OpenAI-compatible API endpoint works with this pattern: <a target="_blank" href="https://www.redhat.com/en/products/ai/red-hat-ai-inference-server">Red Hat AI Inference Server</a> (on-prem, RHEL or OpenShift), Azure OpenAI, or any other provider. Store the API key in AAP credential vault; inject it at runtime via `{{ llm_api_key }}`.
+Any OpenAI-compatible API endpoint works with this pattern: <a target="_blank" href="https://www.redhat.com/en/products/ai/inference">Red Hat AI Inference Server</a> (on-prem, RHEL or OpenShift), Azure OpenAI, or any other provider. Store the API key in AAP credential vault; inject it at runtime via `{{ llm_api_key }}`.
 
 > **Design principle:** AI enrichment without AO
 >
@@ -514,11 +514,3 @@ Trigger a test P1 with multiple simultaneous alerts. Confirm the agent produces 
 | Switch node always takes the default branch | Playbook not setting the expected output variable | Review playbook `set_fact` or `register`; check switch input variable name matches |
 | AI agent node times out | MCP tool latency or network path to external system | Check MCP server logs; verify the external system (ITSM, monitoring) is reachable from the AO pod |
 | Approval notification not delivered | Push notification config in AO or mobile app not enrolled | Check AO notification provider settings; verify on-call user mobile enrollment |
-
----
-
-## Related Guides
-
-- [AIOps automation with Ansible](README-AIOps.md) -- foundational guide with all six [Common AIOps use cases](README-AIOps.md#common-aiops-use-cases)
-- [Unlock AIOps with ServiceNow LEAP and Ansible MCP server](README-AIOps-ServiceNow.md) -- ServiceNow as the AIOps intelligence layer driving AAP via MCP
-- [AIOps with Splunk and Event-Driven Ansible](README-AIOps-Splunk-ITSI.md) -- Splunk ITSI integration for predictive and reactive automation
