@@ -1,0 +1,5 @@
+{
+  "title": "RHEL 9 STIG and CIS compliance scanning with Ansible",
+  "url": "https://ansible-tmm.github.io/solution-guides/README-STIG-CIS-compliance",
+  "path": "README-STIG-CIS-compliance.md"
+}

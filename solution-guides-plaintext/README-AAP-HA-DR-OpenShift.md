@@ -4,6 +4,10 @@ When Ansible Automation Platform runs on OpenShift as mission-critical infrastru
 
 This implementation guide shows how to deploy **AAP 2.7 (operator-based) on two OpenShift clusters** with **CloudNativePG** cross-cluster streaming replication, replicated S3-compatible storage, shared secrets via External Secrets Operator, and controlled switchover / emergency failover procedures.
 
+## Reference Implementation
+
+For a specific implementation and example playbooks that drive these operations, see the [AAP HA/DR GitOps example](https://github.com/ansible/aap-ha-dr-gitops). It uses OpenShift GitOps (Argo CD), although the manifests can equivalently be rendered with `oc kustomize` and applied through other workflows; the operations playbooks assume the GitOps workflow. The repository is intentionally specific to its documented infrastructure and presumes OpenShift clusters provisioned through ROSA, which has implications for storage classes, networking, identity, and other platform services. It requires adaptation to your environment; S3, DNS, storage classes, and related services have many valid implementation options, and the example's assumptions and caveats should be reviewed before reuse.
+
 **DR model:** Two-site active-passive. The standby cluster runs the AAP CR with `idle_aap: true` so operators stay installed while component replicas remain at zero until promotion.
 
 **Related published guide:** For VM-based Active-Passive DR with EDB Postgres Advanced Server (not OpenShift/CNPG), see [High-Availability AAP with EDB PostgreSQL DR](README-EDB.md).
@@ -1539,11 +1543,6 @@ The following scenarios were executed against this architecture and **passed** f
 | **Crawl** | Single-site AAP on OpenShift with operator-managed or external Postgres; document RTO/RPO assumptions and break-glass auth |
 | **Walk** | Two-cluster active-passive with CNPG streaming replication, shared secrets, idle standby AAP, and annual controlled switchover drills |
 | **Run** | Automated health-based GSLB cutover, monitored replication lag SLOs, GitOps-coordinated failover, and routine emergency-failover rehearsals |
-
-## Related Guides
-
-- [High-Availability AAP with EDB PostgreSQL DR](README-EDB.md) -- VM-based Active-Passive DR with EDB Postgres Advanced Server and EFM
-- [Consuming OpenShift API Resources with EDA and Kafka](README-OpenShift-EDA-Kafka.md) -- OpenShift event capture patterns complementary to platform HA
 
 ## Appendix A: ODF RGW Multisite Storage
 

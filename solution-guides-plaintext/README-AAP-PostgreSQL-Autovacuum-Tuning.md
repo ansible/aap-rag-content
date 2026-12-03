@@ -450,13 +450,6 @@ Quick reference for metrics, settings, and diagnostic views. Settings show the s
 
 ---
 
-## Related Guides
-
-- [AAP HA/DR on OpenShift with CloudNativePG](https://ansible-tmm.github.io/solution-guides/README-AAP-HA-DR-OpenShift) — the deployment topology this autovacuum tuning applies to
-- [High-Availability AAP with EDB PostgreSQL DR](https://ansible-tmm.github.io/solution-guides/README-EDB) — the EDB variant of the same HA/DR problem
-
----
-
 ## Next Steps
 
 <div class="key-terms-closing">
@@ -465,7 +458,7 @@ Quick reference for metrics, settings, and diagnostic views. Settings show the s
 <li><a href="#overview">Review the decision diagram in Overview</a></li>
 <li><a href="#tuning-path">Follow the tuning path</a> for rung order</li>
 <li><a href="#key-terms">Jump to Key Terms</a> for a parameter lookup</li>
-<li><a href="/">Back to AAP Guides</a></li>
+<li><a href="./">Back to AAP Guides</a></li>
 </ul>
 
 </div>
