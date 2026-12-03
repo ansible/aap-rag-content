@@ -13,6 +13,11 @@ To refresh, review an upstream commit and update the full SHA in
 PYTHONPATH=src python3.12 scripts/solution-guides-parser.py
 ```
 
+`make update-solution-guides` runs the same refresh without pre-deleting any
+files. The previously checked-in `solution-guides/` source snapshot is not used:
+the parser stages each download from the pinned commit. To parse local sources
+for debugging, pass both `--skip-download` and `--repo-dir <local-source-dir>`.
+
 Review the printed added/removed/changed list, the prepared Markdown and metadata
 diff, and `solution-guides-plaintext/catalog-source.json`. Commit the pin and
 all generated changes together. Do not pass `main` as `--ref`: only immutable
