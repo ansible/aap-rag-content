@@ -151,8 +151,7 @@ dump-postgres: ## Dump database using pg_dump utility
 restore-postgres: ## Restore database using pg_restore utility
 	podman exec pgvector pg_restore -U $(POSTGRES_USER) -d $(POSTGRES_DATABASE) /pg_dump/$(PG_DUMP_FILE)
 
-update-solution-guides: ## Update solution guides (deletes both dirs first; git restore if download fails)
-	rm -rf ./solution-guides ./solution-guides-plaintext
+update-solution-guides: ## Refresh published guides; preserve the corpus if validation fails
 	PYTHONPATH=src:$$PYTHONPATH uv run python3 ./scripts/solution-guides-parser.py
 
 update-url-reachable: ## Record URL reachability in aap-product-docs-plaintext metadata JSON files
