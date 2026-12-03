@@ -301,7 +301,7 @@ This is where we synchronize the output from Red Hat AI to another outside syste
 
 
 
-<a target="_blank" href="https://docs.ansible.com/ansible/latest/collections/community/general/mattermost_module.html">Mattermost Documentation</a>
+<a target="_blank" href="https://docs.ansible.com/projects/ansible/latest/collections/community/general/mattermost_module.html">Mattermost Documentation</a>
 
 **Mattermost** is an open-source, self-hostable chat platform with robust API and webhook integrations. We use it in the AIOps workshop as a free alternative to Slack or Microsoft Teams -- Ansible posts AI-generated diagnoses and remediation updates to a Mattermost channel in real time.
 
@@ -535,12 +535,3 @@ Validate **per workshop stage** before enabling policy-governed auto-run.
 | Enrichment Workflow runs but AI response is empty or generic | Enrichment to Red Hat AI | Prompt is missing context (no logs, no system info) | Verify the Capture Additional Information job collected data and passed it to the AI prompt |
 | Code assistant returns a playbook but it does not fix the issue | Remediation to Execute | Prompt was too vague or AI diagnosis was incorrect | Review the Remediation Workflow survey; refine the AI-generated prompt before codegen |
 | Job Template was created but playbook is missing | Remediation to Git/Project Sync | Git commit failed or project sync did not run | Check Gitea/GitHub for the commit; verify the Project Sync node succeeded in the Workflow Visualizer |
-
-## Related Guides
-
-- [Common AIOps Use Cases](aiops-use-cases.md)
-- [AIOps automation with Ansible](README-AIOps.md)
-- [Curated Automation Remediation](README-AIOps-Use-Case-04-Curated-Automation-Remediation.md)
-- [Automated incident remediation with IBM Instana](README-Instana-AIOps.md)
-- [AIOps with Splunk and Event-Driven Ansible](README-AIOps-Splunk-ITSI.md)
-- [Hands-On AIOps Workshop](https://rhpds.github.io/ai-driven-automation-showroom/modules/index.html)
