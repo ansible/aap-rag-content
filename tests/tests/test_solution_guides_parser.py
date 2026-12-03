@@ -777,6 +777,65 @@ class TestCatalogSelection:
         with pytest.raises(ValueError, match="commit SHA"):
             _mod.load_catalog(ref)
 
+    def test_cli_passes_pinned_ref_and_operator_paths(self, monkeypatch, tmp_path):
+        """The CLI defaults to the checked-in pin, but permits explicit output paths."""
+        out = tmp_path / "prepared"
+        monkeypatch.setattr(_mod.sys, "argv", ["parser", "-o", str(out), "--skip-download"])
+        with patch.object(_mod, "prepare") as prepare:
+            _mod.main()
+        prepare.assert_called_once_with(
+            "b77de26689a9540b2ffa9464a2be45108ef89b17",
+            "solution-guides",
+            str(out),
+            True,
+        )
+
+    def test_cli_ref_override(self, monkeypatch):
+        """The explicit immutable revision is passed through for reviewable refreshes."""
+        monkeypatch.setattr(_mod.sys, "argv", ["parser", "--ref", self.REF])
+        with patch.object(_mod, "prepare") as prepare:
+            _mod.main()
+        prepare.assert_called_once_with(
+            self.REF, "solution-guides", "solution-guides-plaintext", False
+        )
+
+    def test_output_path_rejects_relative_escape(self, tmp_path, monkeypatch):
+        """Reject relative path traversal before touching the output parent."""
+        monkeypatch.chdir(tmp_path)
+        with patch.object(_mod, "load_catalog", return_value=(self.catalog(), [])):
+            with pytest.raises(ValueError, match="outside|escap"):
+                _mod.prepare(self.REF, str(tmp_path / "source"), "../outside")
+        assert not (tmp_path.parent / "outside").exists()
+
+    def test_output_path_rejects_symlink(self, tmp_path):
+        """Never replace a symlinked output directory or follow its contents."""
+        real = tmp_path / "real"
+        real.mkdir()
+        (real / "README-keep.md").write_text("keep", encoding="utf-8")
+        linked = tmp_path / "linked"
+        linked.symlink_to(real, target_is_directory=True)
+        with patch.object(_mod, "load_catalog", return_value=(self.catalog(), [])):
+            with pytest.raises(ValueError, match="symlinked"):
+                _mod.prepare(self.REF, str(tmp_path / "source"), str(linked))
+        assert (real / "README-keep.md").read_text(encoding="utf-8") == "keep"
+
+    def test_output_path_rejects_symlinked_guide(self, tmp_path):
+        """A guide file symlink cannot be discarded during a corpus refresh."""
+        out = tmp_path / "out"
+        out.mkdir()
+        (out / "README-guide.md").symlink_to(tmp_path / "other.md")
+        with pytest.raises(ValueError, match="Unexpected file"):
+            _mod.validate_output_dir(str(out))
+
+    def test_output_path_rejects_symlinked_metadata(self, tmp_path):
+        """A metadata symlink cannot be traversed or replaced."""
+        out = tmp_path / "out"
+        meta = out / _mod.METADATA_DIR
+        meta.mkdir(parents=True)
+        (meta / "README-guide.json").symlink_to(tmp_path / "other.json")
+        with pytest.raises(ValueError, match="Unexpected metadata"):
+            _mod.validate_output_dir(str(out))
+
     def test_missing_source_preserves_old_output(self, tmp_path):
         """Do not touch output if any selected guide is missing."""
         out = tmp_path / "out"

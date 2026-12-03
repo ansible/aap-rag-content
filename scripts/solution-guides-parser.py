@@ -15,6 +15,7 @@ from pathlib import Path
 from aap_rag_content.utils import resolve_output_path
 
 SOLUTION_GUIDES_WEB_PAGE = "https://ansible-tmm.github.io/solution-guides/"
+METADATA_DIR = ".metadata"
 
 RAW_BASE_URL = "https://raw.githubusercontent.com/ansible-tmm/solution-guides"
 REF_FILE = os.path.join(os.path.dirname(__file__), "solution-guides-source-ref.txt")
@@ -44,6 +45,24 @@ def fetch_bytes(url, limit):
         return data
 
 
+def validate_catalog_entry(entry, seen):
+    """Validate one catalog entry before using its path or citation URL."""
+    if not isinstance(entry, dict):
+        raise ValueError(f"Invalid catalog entry: {entry!r}")
+    slug, path, url, status = (entry.get(key) for key in ("slug", "path", "url", "status"))
+    if (
+        not isinstance(slug, str)
+        or not re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?", slug)
+        or path != f"{slug}.md"
+        or url != f"{SOLUTION_GUIDES_WEB_PAGE}{slug}"
+        or status not in STATUSES
+    ):
+        raise ValueError(f"Invalid catalog entry: {entry!r}")
+    if slug in seen:
+        raise ValueError(f"Duplicate guide slug: {slug}")
+    seen.add(slug)
+
+
 def load_catalog(ref):
     """Validate a pinned catalog and return its explicitly published entries."""
     if not re.fullmatch(r"[0-9a-f]{40}", ref):
@@ -65,24 +84,9 @@ def load_catalog(ref):
     if not isinstance(entries, list) or not entries:
         raise ValueError("Catalog has no guide entries")
     seen = set()
-    selected = []
     for entry in entries:
-        if not isinstance(entry, dict):
-            raise ValueError(f"Invalid catalog entry: {entry!r}")
-        slug, path, url, status = (entry.get(key) for key in ("slug", "path", "url", "status"))
-        if (
-            not isinstance(slug, str)
-            or not re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?", slug)
-            or path != f"{slug}.md"
-            or url != f"{SOLUTION_GUIDES_WEB_PAGE}{slug}"
-            or status not in STATUSES
-        ):
-            raise ValueError(f"Invalid catalog entry: {entry!r}")
-        if slug in seen:
-            raise ValueError(f"Duplicate guide slug: {slug}")
-        seen.add(slug)
-        if status == "published":
-            selected.append(entry)
+        validate_catalog_entry(entry, seen)
+    selected = [entry for entry in entries if entry["status"] == "published"]
     if not selected:
         raise ValueError("No published guides; refusing to create an empty corpus")
     return catalog, sorted(selected, key=lambda entry: entry["path"])
@@ -96,7 +100,7 @@ class SolutionGuidesParser:
         # outside the working directory; only the output dir is contained.
         self.repo_dir = repo_dir
         self.out_dir = resolve_output_path(out_dir)
-        self.metadata_dir = os.path.join(self.out_dir, ".metadata")
+        self.metadata_dir = os.path.join(self.out_dir, METADATA_DIR)
 
         if not os.path.isdir(self.out_dir):
             os.makedirs(self.out_dir)
@@ -367,6 +371,25 @@ class SolutionGuidesParser:
         self._verify_metadata_urls(guides)
 
 
+def validate_output_entry(item):
+    """Reject anything other than a generated guide, metadata directory or manifest."""
+    expected = (
+        (item.name == METADATA_DIR and item.is_dir())
+        or (item.name == "catalog-source.json" and item.is_file())
+        or (item.is_file() and re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?\.md", item.name))
+    )
+    if item.is_symlink() or not expected:
+        raise ValueError(f"Unexpected file in guide output: {item.path}")
+
+
+def validate_metadata_entry(item):
+    """Reject symlinks and non-guide metadata before replacing an output tree."""
+    if item.is_symlink() or not (
+        item.is_file() and re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?\.json", item.name)
+    ):
+        raise ValueError(f"Unexpected metadata file: {item.path}")
+
+
 def validate_output_dir(target):
     """Refuse to replace an output tree containing unrelated or symlinked files."""
     if os.path.islink(target):
@@ -376,20 +399,11 @@ def validate_output_dir(target):
     if not os.path.isdir(target):
         raise ValueError("Output path is not a directory")
     for item in os.scandir(target):
-        expected = (
-            (item.name == ".metadata" and item.is_dir())
-            or (item.name == "catalog-source.json" and item.is_file())
-            or (item.is_file() and re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?\.md", item.name))
-        )
-        if item.is_symlink() or not expected:
-            raise ValueError(f"Unexpected file in guide output: {item.path}")
-    metadata_dir = os.path.join(target, ".metadata")
+        validate_output_entry(item)
+    metadata_dir = os.path.join(target, METADATA_DIR)
     if os.path.exists(metadata_dir):
         for item in os.scandir(metadata_dir):
-            if item.is_symlink() or not (
-                item.is_file() and re.fullmatch(r"README(?:-[A-Za-z0-9-]+)?\.json", item.name)
-            ):
-                raise ValueError(f"Unexpected metadata file: {item.path}")
+            validate_metadata_entry(item)
 
 
 def prepare(ref, repo_dir, out_dir, skip_download=False):
@@ -397,8 +411,12 @@ def prepare(ref, repo_dir, out_dir, skip_download=False):
     catalog, guides = load_catalog(ref)
     target = resolve_output_path(out_dir)
     validate_output_dir(target)
+    # out_dir is an operator-supplied CLI path, not an HTTP/LLM input. The
+    # resolver rejects relative escapes; validate_output_dir refuses a
+    # symlinked target, symlinked entries, unknown files and non-directories.
+    # Absolute output paths are an explicitly supported operator choice.
     parent = os.path.dirname(target)
-    os.makedirs(parent, exist_ok=True)
+    os.makedirs(parent, exist_ok=True)  # NOSONAR - validated operator output path
     with tempfile.TemporaryDirectory(prefix=".guides-stage-", dir=parent) as stage:
         stage_out = os.path.join(stage, "output")
         source_dir = repo_dir if skip_download else os.path.join(stage, "source")
@@ -415,7 +433,7 @@ def prepare(ref, repo_dir, out_dir, skip_download=False):
         changed = sorted(
             name
             for name in previous & current
-            if Path(target, name).read_bytes() != Path(stage_out, name).read_bytes()
+            if Path(target, name).read_bytes() != Path(stage_out, name).read_bytes()  # NOSONAR
         )
         print(f"Selection: added={sorted(current - previous)}")
         print(f"Selection: removed={sorted(previous - current)}")
@@ -431,12 +449,12 @@ def prepare(ref, repo_dir, out_dir, skip_download=False):
             f.write("\n")
         backup = os.path.join(stage, "backup")
         if os.path.exists(target):
-            os.replace(target, backup)
+            os.replace(target, backup)  # NOSONAR - validated generated output only
         try:
-            os.replace(stage_out, target)
+            os.replace(stage_out, target)  # NOSONAR - validated generated output only
         except OSError:
             if os.path.exists(backup):
-                os.replace(backup, target)
+                os.replace(backup, target)  # NOSONAR - restore previous validated output
             raise
 
 
