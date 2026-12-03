@@ -695,6 +695,22 @@ class TestVerifyMetadataUrls:
         mock_verify.assert_called_once_with(GUIDES)
 
 
+class TestFetchBytes:
+    """Test cases for the bounded HTTPS fetch helper."""
+
+    def test_rejects_non_https(self):
+        """Plain HTTP sources are refused before any request is made."""
+        with pytest.raises(ValueError, match="non-HTTPS"):
+            _mod.fetch_bytes("http://example.com/README-guide.md", 10)
+
+    def test_returns_body_within_limit(self):
+        """A response smaller than the limit is returned unchanged."""
+        with patch.object(_mod.urllib.request, "build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = b"# Guide\n"
+            assert _mod.fetch_bytes("https://example.com/README-guide.md", 100) == b"# Guide\n"
+
+
 class TestCatalogSelection:
     """Validate untrusted catalog input before it controls file or network access."""
 
@@ -747,6 +763,7 @@ class TestCatalogSelection:
         [
             lambda d: d.update(version=2),
             lambda d: d.update(guides=[]),
+            lambda d: d.update(base_url="https://example.com"),
             lambda d: d["ingestion"].update(include=["published", "wip"]),
             lambda d: d["guides"].append(copy.deepcopy(d["guides"][0])),
             lambda d: d["guides"][0].update(status="draft"),
@@ -934,6 +951,44 @@ class TestCatalogSelection:
         parser = SolutionGuidesParser(str(repo), str(tmp_path / "out"))
         with pytest.raises(ValueError, match="Missing title"):
             parser._parse_file("README-untitled.md")
+
+    def test_validate_entry_rejects_non_mapping(self):
+        """A non-object catalog entry is rejected before any key is read."""
+        with pytest.raises(ValueError, match="Invalid catalog entry"):
+            _mod.validate_catalog_entry("README-parent", set())
+
+    def test_empty_published_guide_fails(self, tmp_path):
+        """A guide with only a title has no text to ingest."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        (repo / "README-empty.md").write_text("<div><h1>Title</h1></div>\n", encoding="utf-8")
+        parser = SolutionGuidesParser(str(repo), str(tmp_path / "out"))
+        with pytest.raises(ValueError, match="Empty published guide"):
+            parser._parse_file("README-empty.md")
+
+    def test_missing_metadata_file_fails(self, tmp_path):
+        """Citation verification cannot pass without generated metadata."""
+        parser = SolutionGuidesParser(str(tmp_path / "repo"), str(tmp_path / "out"))
+        with pytest.raises(FileNotFoundError, match="README-missing.json"):
+            parser._verify_metadata_urls([{"path": "README-missing.md"}])
+
+    def test_output_dir_may_not_exist_but_must_be_a_directory(self, tmp_path):
+        """A missing target is created later, but a plain file is refused."""
+        assert _mod.validate_output_dir(str(tmp_path / "missing")) is None
+        not_a_dir = tmp_path / "not-a-dir"
+        not_a_dir.write_text("x", encoding="utf-8")
+        with pytest.raises(ValueError, match="not a directory"):
+            _mod.validate_output_dir(str(not_a_dir))
+
+    def test_prepare_downloads_unless_skipped(self, tmp_path):
+        """The default path downloads the selected guides from the pinned ref."""
+        guides = []
+        with (
+            patch.object(_mod, "load_catalog", return_value=(self.catalog(), guides)),
+            patch.object(SolutionGuidesParser, "download_files") as download,
+        ):
+            _mod.prepare(self.REF, str(tmp_path / "source"), str(tmp_path / "out"))
+        download.assert_called_once_with(self.REF, guides)
 
     def test_download_response_size_and_redirect(self):
         """Reject unbounded downloads and redirects to untrusted hosts."""
