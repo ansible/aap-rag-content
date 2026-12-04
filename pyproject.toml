@@ -64,11 +64,12 @@ dependencies = [
     "faiss-cpu==1.16.0",
     "filelock>=4.2.1", # Transient dep bumped for CVE-2026-112940
     "fsspec>=2026.6.0", # CVE-2026-104851
-    "ogx-client>=1.2.5,<2",
-    "ogx>=1.2.5,<2",
-    "ogx-api>=1.2.5,<2",
-    "openai>=2,<3",
-    "mcp>=1.28.1,<2",
+    "ogx-client>=1.5,<2",
+    "ogx>=1.5,<2",
+    "ogx-api>=1.5,<2",
+    # ogx 1.5 requires openai>=3 and mcp>=2; the three must move together.
+    "openai>=3,<4",
+    "mcp>=2,<3",
     "pyjwt>=2.13.0",  # Transient dep pinned for CVE-2026-48526
     "python-dotenv>=1.2.2", # CVE-2026-28684
     "python-multipart==0.0.34", # CVE-2026-42561
