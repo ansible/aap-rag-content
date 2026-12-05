@@ -64,7 +64,7 @@ dependencies = [
     "faiss-cpu==1.16.0",
     "filelock>=4.2.1", # Transient dep bumped for CVE-2026-112940
     "fsspec>=2026.6.0", # CVE-2026-104851
-    "ogx-client>=1.2.5,<2",
+    "ogx-client>=2,<3",
     "ogx>=1.2.5,<2",
     "ogx-api>=1.2.5,<2",
     "openai>=2,<3",
