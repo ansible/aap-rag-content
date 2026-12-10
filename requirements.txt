@@ -1109,19 +1109,19 @@ numpy==2.5.5 \
     #   scipy
     #   sentence-transformers
     #   transformers
-ogx==1.4.2 \
-    --hash=sha256:2a2f7768cb86c517070a77102feaf9ac3e80d2326fa19ec57a84e5945961aa83 \
-    --hash=sha256:c7cf36e42e29061d8e00011cd218f51206a985308209245b622989fc3fb5b119
+ogx==1.2.5 \
+    --hash=sha256:3435881ebc343ae8857224d631e56d8df72c5c80230a239672712fd56127b5be \
+    --hash=sha256:a1928715063658b1a1d44f1cee1012e0a2f567489122838d5f79178e8e91a9cc
     # via aap-rag-content (pyproject.toml)
-ogx-api==1.4.2 \
-    --hash=sha256:226781c521b343ca92a055c10010650a29571a74b1374d1e1e3f5fe34f641d46 \
-    --hash=sha256:2e69a0b01ca9ca1ac20080b1d974bbe492f57a48fc3c722c1cc6b7dd5cdf0ba0
+ogx-api==1.2.5 \
+    --hash=sha256:3367f2a707696041b8e86a4b4e434b33ac0602acef716ba512d734310fa88a96 \
+    --hash=sha256:4c874eeb966078a5146495110d5ffc011b2339bcc32aba14d383dcde487530be
     # via
     #   aap-rag-content (pyproject.toml)
     #   ogx
-ogx-client==1.5.0 \
-    --hash=sha256:4d932ae3d7105e48f9f99d320f3ca14d58a79ac196cad06f660708ce20e8a04d \
-    --hash=sha256:b9d90a85851807f47e757501991d4b004432affe761cc831357015fa6dda8624
+ogx-client==1.2.5 \
+    --hash=sha256:38d3ba75ee70efd1f9fb59f7c4873e49eeac7fc7eaeeccbecb8dac2f471d5043 \
+    --hash=sha256:70d83f1346c5cff62b182b79becdba9229b44f13a23a915e7c46d6eb70c75d02
     # via aap-rag-content (pyproject.toml)
 openai==2.54.0 \
     --hash=sha256:89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b \
