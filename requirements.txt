@@ -2169,9 +2169,9 @@ tqdm==4.70.1 \
     #   openai
     #   sentence-transformers
     #   transformers
-transformers==5.24.1 \
-    --hash=sha256:505b39d3e45a3715f3acb81b858eb245ce1a462373b7f99e26f0dcd41ed4cd0f \
-    --hash=sha256:71fae247d9ad61f553fb84de2089f427f5ff2c080686f9deb51e660487e8c270
+transformers==5.27.0 \
+    --hash=sha256:ce1887eb0c67d2d2a9fb7638c3f979a4b0619845ac9343a88a0c3bf7068d3b84 \
+    --hash=sha256:e01dad916e1ac27a24b7d2c3559baf41ed43bfa47541d414fb58fabbe14243dc
     # via sentence-transformers
 typer==0.29.3 \
     --hash=sha256:1fd37275046faecc86caa2e0e313978c10db71533fc0fe1a48f4e03a60efc23c \
