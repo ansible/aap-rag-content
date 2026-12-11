@@ -1119,9 +1119,9 @@ ogx-api==1.2.5 \
     # via
     #   aap-rag-content (pyproject.toml)
     #   ogx
-ogx-client==1.2.5 \
-    --hash=sha256:38d3ba75ee70efd1f9fb59f7c4873e49eeac7fc7eaeeccbecb8dac2f471d5043 \
-    --hash=sha256:70d83f1346c5cff62b182b79becdba9229b44f13a23a915e7c46d6eb70c75d02
+ogx-client==1.5.0 \
+    --hash=sha256:4d932ae3d7105e48f9f99d320f3ca14d58a79ac196cad06f660708ce20e8a04d \
+    --hash=sha256:b9d90a85851807f47e757501991d4b004432affe761cc831357015fa6dda8624
     # via aap-rag-content (pyproject.toml)
 openai==2.54.0 \
     --hash=sha256:89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b \
