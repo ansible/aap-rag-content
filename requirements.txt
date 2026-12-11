@@ -1109,9 +1109,9 @@ numpy==2.5.5 \
     #   scipy
     #   sentence-transformers
     #   transformers
-ogx==1.2.5 \
-    --hash=sha256:3435881ebc343ae8857224d631e56d8df72c5c80230a239672712fd56127b5be \
-    --hash=sha256:a1928715063658b1a1d44f1cee1012e0a2f567489122838d5f79178e8e91a9cc
+ogx==2.0.0 \
+    --hash=sha256:3f3d0a6d1035b3cebc24b9895c7641a0bfb57ccb6f160c64fed7eba7a81117ba \
+    --hash=sha256:ad6a64950ad8686f29fc99995bd817da316bd9ea1522fb1ccfca1cfcdf66966b
     # via aap-rag-content (pyproject.toml)
 ogx-api==1.2.5 \
     --hash=sha256:3367f2a707696041b8e86a4b4e434b33ac0602acef716ba512d734310fa88a96 \
